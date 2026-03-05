@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python test_api.py)",
+      "Bash(findstr /V \"DeprecationWarning\")",
+      "Bash(python run.py)",
+      "Bash(npm run dev)",
+      "Bash(pip install google-generativeai)",
+      "Bash(python test_gemini.py)",
+      "Bash(pip uninstall -y google-generativeai)",
+      "Bash(pip install google-genai)",
+      "Bash(python list_models.py)"
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #e8f5e9; color: #2e7d32; }
+        .error { background: #ffebee; color: #c62828; }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #1976D2; }
+        pre {
+            background: #263238;
+            color: #aed581;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 灵感记录助手 - API连接测试</h1>
+
+    <div class="test-item">
+        <h3>后端状态</h3>
+        <button onclick="testBackend()">测试后端连接</button>
+        <div id="backend-result"></div>
+    </div>
+
+    <div class="test-item">
+        <h3>获取类型列表</h3>
+        <button onclick="testTypes()">测试获取类型</button>
+        <div id="types-result"></div>
+    </div>
+
+    <div class="test-item">
+        <h3>创建灵感</h3>
+        <button onclick="testCreate()">测试创建</button>
+        <div id="create-result"></div>
+    </div>
+
+    <div class="test-item">
+        <h3>获取灵感列表</h3>
+        <button onclick="testList()">测试列表</button>
+        <div id="list-result"></div>
+    </div>
+
+    <div class="test-item">
+        <h3>AI生成标签</h3>
+        <button onclick="testAI()">测试AI功能</button>
+        <div id="ai-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        async function testBackend() {
+            const result = document.getElementById('backend-result');
+            result.innerHTML = '测试中...';
+            try {
+                const response = await fetch(API_BASE);
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ 后端连接成功！<pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 连接失败: ${error.message}<br>请确保后端已启动在 http://localhost:8000</div>`;
+            }
+        }
+
+        async function testTypes() {
+            const result = document.getElementById('types-result');
+            result.innerHTML = '测试中...';
+            try {
+                const response = await fetch(`${API_BASE}/api/types/`);
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ 获取类型成功！<pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testCreate() {
+            const result = document.getElementById('create-result');
+            result.innerHTML = '测试中...';
+            try {
+                const response = await fetch(`${API_BASE}/api/inspirations/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: '测试灵感',
+                        content: '这是一个测试内容',
+                        type: 'other',
+                        tags: '测试'
+                    })
+                });
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ 创建成功！<pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testList() {
+            const result = document.getElementById('list-result');
+            result.innerHTML = '测试中...';
+            try {
+                const response = await fetch(`${API_BASE}/api/inspirations/`);
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ 获取列表成功！找到 ${data.length} 条记录<pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testAI() {
+            const result = document.getElementById('ai-result');
+            result.innerHTML = '测试中...';
+            try {
+                const response = await fetch(`${API_BASE}/api/ai/generate-tags/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: '主角设定',
+                        content: '一个勇敢的年轻战士，拥有强大的力量和坚定的意志',
+                        type: 'character'
+                    })
+                });
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ AI生成成功！<pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 失败: ${error.message}</div>`;
+            }
+        }
+
+        // 页面加载时自动测试后端
+        window.onload = () => {
+            testBackend();
+        };
+    </script>
+</body>
+</html>
